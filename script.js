@@ -2,6 +2,7 @@
 const PIXEL='967550679424125';
 // Ative medição automática apenas se houver base legal e permissão da Meta para esta fonte.
 const AUTOMATIC_MEASUREMENT=true;
+const PIXEL_BUILD='6';
 const CHECKOUT='https://pay.kiwify.com.br/qGfiEhh';
 const SALES='https://mundokid.github.io/pequenosgeniospais/';
 const questions=[
@@ -26,13 +27,14 @@ try{const saved=localStorage.getItem(consentKey);if(saved==='allow'||saved==='de
 // Only fixed, generic funnel events. Never pass answers, question text, profiles or other custom parameters.
 const allowedEvents=new Set(['QuizView','QuizStart','QuizStep1','QuizStep2','QuizStep3','QuizStep4','QuizStep5','QuizComplete','QuizResultView','QuizCheckoutClick','QuizSalesPageClick']);
 function metric(name){if(!metrics||typeof window.fbq!=='function'||!allowedEvents.has(name)||attemptEvents.has(name))return false;attemptEvents.add(name);window.fbq('trackSingleCustom',PIXEL,name);return true;}
-function allowMetrics(){if(metrics||privacySignal)return;metrics=true;if(!pixelInitialized){if(!window.fbq){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=true;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=true;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');}fbq('set','autoConfig',false,PIXEL);if(consentChoice==='allow')fbq('consent','grant');fbq('init',PIXEL);pixelInitialized=true;}else{fbq('consent','grant');}if(!pageMeasured){pageMeasured=true;fbq('trackSingle',PIXEL,'PageView');fbq('trackSingleCustom',PIXEL,'QuizView');}}
+function allowMetrics(){if(metrics||privacySignal||consentChoice==='deny')return;metrics=true;if(!pixelInitialized){if(!window.fbq){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=true;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=true;t.src=v;t.addEventListener('load',()=>console.info('[Quiz Pixel V6] biblioteca carregada'));t.addEventListener('error',()=>console.warn('[Quiz Pixel V6] biblioteca bloqueada ou indisponível'));s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');}fbq('set','autoConfig',false,PIXEL);fbq('consent','grant');fbq('init',PIXEL);pixelInitialized=true;}else{fbq('consent','grant');}if(!pageMeasured){pageMeasured=true;fbq('trackSingle',PIXEL,'PageView');fbq('trackSingleCustom',PIXEL,'QuizView');}}
 function denyMetrics(){metrics=false;if(window.fbq)fbq('consent','revoke');}
 function setConsent(choice){consentChoice=choice;try{localStorage.setItem(consentKey,choice);}catch(e){}if(choice==='allow'){allowMetrics();if(visibleStep!==null)metric(visibleStep);}else denyMetrics();updatePrivacyStatus();}
 function updatePrivacyStatus(){const el=document.getElementById('privacyStatus');if(el)el.textContent=privacySignal?'Medição desativada pelo sinal de privacidade do navegador.':metrics?'Medição de navegação ativa.':'Medição de navegação desativada.';}
 function trackLink(el,eventName){el.addEventListener('click',e=>{const sent=metric(eventName);if(sent&&!e.defaultPrevented&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();const target=el.href;setTimeout(()=>location.assign(target),180);}});el.addEventListener('auxclick',e=>{if(e.button===1)metric(eventName);});}
 document.getElementById('privacyOpen').addEventListener('click',()=>{updatePrivacyStatus();privacy.showModal()});document.getElementById('allow').addEventListener('click',()=>{setConsent('allow');privacy.close()});document.getElementById('deny').addEventListener('click',()=>{setConsent('deny');privacy.close()});document.getElementById('closePrivacy').addEventListener('click',()=>privacy.close());
 if(!privacySignal&&(consentChoice==='allow'||(consentChoice===null&&AUTOMATIC_MEASUREMENT)))allowMetrics();
+console.info('[Quiz Pixel V'+PIXEL_BUILD+']',PIXEL,metrics?'inicializado automaticamente ou por preferência salva':'desativado por preferência ou sinal de privacidade');
 function progress(n,label,count){document.getElementById('quizFill').style.width=n+'%';document.getElementById('quizTrack').setAttribute('aria-valuenow',n);document.getElementById('step').textContent=label;document.getElementById('count').textContent=count;}
 function goTop(){window.scrollTo({top:0,behavior:'instant'});}
 function focusHeading(){const h=screen.querySelector('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}}
